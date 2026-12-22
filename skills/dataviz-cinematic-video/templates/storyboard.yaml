@@ -1,0 +1,133 @@
+# storyboard.yaml —— 分镜的唯一事实源
+# 用法：复制本文件到项目根，替换 {…}。渲染只读它 + data/derived.json，不允许硬编码数字。
+# 秒数 t 是确定的；构建前跑校验：events 的 t 单调、date 单调、date ∈ bars 范围。
+
+film:
+  title: "从上证指数看A股这36年"
+  subtitle: "1990-2026 · 特效数据可视化"
+  author: "湾林Studio"
+  w: 1080
+  h: 1920
+  fps: 60
+  dur: 306            # 秒；30 年序列建议 5–9 分钟
+  watermark: "湾林Studio  bilibili"
+  dataLine: "数据来源：{Choice / 上交所 / 新浪 / 腾讯 / 东方财富 / Yahoo Finance}"
+  disclaimer: "仅为客观历史数据可视化，不构成投资建议。"
+  # 冷静开场第一镜（也是封面）
+  cover: {t: 1.5, text: "6124.04  历史最高"}
+
+meta:
+  symbol: "000001.SH"
+  name: "上证指数"
+  nameEn: "SSE Composite Index"
+  baseDate: "1990-12-19"
+  baseValue: 100
+  unit: "点"
+  weighting: "总市值加权"
+  note: "价格指数，不含分红"
+  asOf: "2026-11-06"
+
+music:
+  - {file: "assets/music/01.mp3", tStart: 0,   tEnd: 75,  bpm: 129, beatOffset: 0.00, mood: "冷开场→1990s"}
+  - {file: "assets/music/02.mp3", tStart: 75,  tEnd: 170, bpm: 129, beatOffset: 0.00, mood: "2000s 两轮牛熊"}
+  - {file: "assets/music/03.mp3", tStart: 170, tEnd: 265, bpm: 129, beatOffset: 0.00, mood: "2015 股灾→近年"}
+  - {file: "assets/music/04.mp3", tStart: 265, tEnd: 306, bpm: 129, beatOffset: 0.00, mood: "结尾"}
+  # 响度：全片 RMS ≈ -13 dBFS，峰值 ≤ -1 dBFS；结尾 25s 淡到 -20 dBFS
+
+# 锚点：百分号旁「较 {date} {kind}」写在这；每个事件通过 anchor 引用
+anchors:
+  - {id: base,   date: "1990-12-19", kind: "基点", value: 100}
+  - {id: hi0716, date: "2007-10-16", kind: "最高", value: 6124.04}
+  - {id: lo0506, date: "2005-06-06", kind: "低点", value: 998.23}
+  - {id: lo0826, date: "2015-08-26", kind: "最低", value: 2850.71}
+
+# 五幕：冷开场 → 起点 → 循环 → 循环（更大） → 当下 → 总账
+acts:
+  - id: cold
+    name: "冷开场"
+    tStart: 0
+    tEnd: 8
+    dateStart: "2007-10-16"
+    dateEnd: "2008-10-28"
+    camera: {spanDays: 420, mode: "close"}
+    note: "0–4s 6124.04 历史最高（金）；4–8s -72.8% 16 个月（绿+闪电）；爆闪后倒回 1990-12-19"
+  - id: origin
+    name: "起点"
+    tStart: 8
+    tEnd: 35
+    dateStart: "1990-12-19"
+    dateEnd: "1992-05-21"
+    camera: {spanDays: 400, mode: "close"}
+  - id: cycle1
+    name: "第一轮"
+    tStart: 35
+    tEnd: 120
+    dateStart: "1992-05-21"
+    dateEnd: "2004-12-31"
+    camera: {spanDays: 900, mode: "close"}
+    note: "建立 涨→顶→跌→底 节拍"
+  - id: cycle2
+    name: "两轮超级牛熊"
+    tStart: 120
+    tEnd: 270
+    dateStart: "2005-01-04"
+    dateEnd: "2016-01-07"
+    camera: {spanDays: 900, mode: "close"}
+  - id: now
+    name: "当下"
+    tStart: 270
+    tEnd: 290
+    dateStart: "2016-01-08"
+    dateEnd: "2026-11-06"
+    camera: {spanDays: 1800, mode: "overview"}
+  - id: ledger
+    name: "总账"
+    tStart: 290
+    tEnd: 306
+    dateStart: "2026-11-06"
+    dateEnd: "2026-11-06"
+    camera: {spanDays: 2200, mode: "overview"}
+    note: "总涨幅 → 穿越 3000 点 → 市值百强 → 片尾卡"
+
+# 事件：tag ∈ 政策|事件|IPO|数据；title ≤ 8 字；desc ≤ 20 字
+# fx ∈ flash|particles|lightning|fireworks|null；dur 为爆点持续秒；anchor 引用 anchors.id；refDate 只用于 % 参照
+events:
+  # —— 冷开场 ——
+  - {t: 0.6,  date: "2007-10-16", tag: "数据", title: "历史最高", desc: "6124.04，至今未破", value: "6124.04", anchor: null, fx: "fireworks", dur: 2.0, gold: true}
+  - {t: 4.2,  date: "2008-10-28", tag: "数据", title: "泡沫破裂", desc: "跌去 72.8%，16 个月", value: "-72.8%", anchor: hi0716, refDate: "2007-10-16", fx: "lightning", dur: 2.0}
+  - {t: 7.2,  date: "1990-12-19", tag: "数据", title: "回到起点", desc: "1990.12.19 · 100 点 · 8 只股票", value: "100", anchor: base, fx: "flash", dur: 0.6}
+
+  # —— 起点（示例几条，按自身数据填满 8–10 条）——
+  - {t: 9.0,  date: "1991-07-15", tag: "事件", title: "上证指数发布", desc: "基日 1990.12.19，基点 100", value: "100", anchor: base, fx: "flash", dur: 1.2}
+  - {t: 14.0, date: "1992-05-21", tag: "政策", title: "放开股价", desc: "上证综指单日 +105%", value: "+105%", anchor: null, fx: "particles", dur: 1.5}
+  - {t: 20.0, date: "1994-07-29", tag: "数据", title: "333 点", desc: "1994.07.29 盘中最低", value: "333.92", anchor: null, fx: "lightning", dur: 1.5}
+  - {t: 28.0, date: "1995-02-23", tag: "事件", title: "327 事件", desc: "最后 8 分钟违规交易被宣布无效", value: "-16.39%", anchor: null, fx: "lightning", dur: 2.0}
+
+  # —— 循环（每一轮都要有 顶 / 底）——
+  - {t: 126.0, date: "2007-10-16", tag: "数据", title: "历史最高", desc: "6124.04 · 距 998 点 +513%", value: "+513%", anchor: lo0506, refDate: "2005-06-06", fx: "fireworks", dur: 2.5, gold: true}
+  - {t: 150.0, date: "2008-10-28", tag: "数据", title: "跌至 1664 点", desc: "较最高 -72.8%", value: "-72.8%", anchor: hi0716, refDate: "2007-10-16", fx: "lightning", dur: 2.0}
+  - {t: 240.0, date: "2015-06-12", tag: "数据", title: "地球顶 5178.19", desc: "距最高 +180%，11 个月", value: "+180%", anchor: null, fx: "fireworks", dur: 2.0, gold: true}
+
+  # … 每轮/每段参照「narrative-structure.md」节奏表继续填 …
+
+# 可数母题：计数器
+counters:
+  - {id: cross3000, label: "穿越 3000 点", kind: "crossings", level: 3000, direction: "up", from: 0, to: 117, tStart: 292, tEnd: 297, unit: "次"}
+  - {id: cross6000, label: "第 1 次 突破 6000", kind: "nth", level: 6000, direction: "up", nth: 1, tStart: 92, tEnd: 94, unit: "次"}
+
+# 结尾（总账 → 母题 → 榜单 → 片尾卡）
+ending:
+  ledger:
+    - {t: 282, label: "上证指数 · 1990 → 2026", value: "+3549%", sub: "基点 100 → 3649.18 · 价格指数，不含分红"}
+    - {t: 292, label: "穿越 3000 点", counter: "cross3000", unit: "次"}
+  leaderboard:
+    - {t: 297, file: "data/board_2026-11-06.json", title: "沪市市值百强", sub: "2026.11.06 收盘 · 按总市值排名", total: "47.71 万亿", cols: 3, rowsPerScreen: 30, scrollDur: 8}
+  credits: {t: 303, dur: 3, lines: ["数据来源：…", "BGM：…", "仅为客观历史数据可视化，不构成投资建议"]}
+
+# 相机：全局默认 + 每幕覆盖；spanDays 单位=天
+camera:
+  default: {easing: "easeInOutCubic", follow: true, idleDrift: 0.003}
+  transitions:
+    - {t: 7.4,  type: "flash", frames: 8}
+    - {t: 120.0, type: "whip", frames: 12}
+    - {t: 126.0, type: "flash", frames: 10}
